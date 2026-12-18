@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en" class="loading">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Coach</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <meta name="theme-color" content="#16191d">
+  <!-- Paint nothing until the app has rendered, so nothing flashes on reload. -->
+  <style>html.loading body { visibility: hidden; } html, body { background: #16191d; }</style>
+  <script>setTimeout(() => document.documentElement.classList.remove('loading'), 4000); // never stay blank</script>
+  <script type="module" src="/src/main.tsx"></script>
+</head>
+<body>
+  <div id="root"></div>
+</body>
+</html>

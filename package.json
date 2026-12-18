@@ -1,0 +1,35 @@
+{
+  "name": "coach",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run --passWithNoTests",
+    "seal": "node scripts/seal.ts",
+    "unseal": "node scripts/unseal.ts",
+    "import-history": "node scripts/import-history.ts",
+    "rekey": "node scripts/rekey.ts"
+  },
+  "dependencies": {
+    "@bjorn3/browser_wasi_shim": "^0.4.2",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/public-sans": "^5.3.1",
+    "@fontsource/source-serif-4": "^5.3.2",
+    "@yowasp/clang": "22.0.0-git20695-13",
+    "monaco-editor": "^0.58.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
+  }
+}

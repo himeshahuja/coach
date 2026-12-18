@@ -1,0 +1,7 @@
+node_modules
+dist
+*.log
+.DS_Store
+
+# Plaintext problems while you edit them: npm run unseal / npm run seal
+private/
