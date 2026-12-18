@@ -4,9 +4,10 @@ import App, { type Connection } from './App';
 import Unlock from './components/Unlock';
 import { startCompiler } from './coach/engine';
 import { client, GitHubError } from './coach/github';
-import { codec, forget, loadDemo, loadToken, loadVault, siteHistory, unlock, unlockRemembered, WrongPassphrase, type Unlocked } from './vault/session';
+import { codec, forget, loadDemo, loadPasskeys, loadToken, loadVault, unlockWithRaw, siteHistory, unlock, unlockRemembered, WrongPassphrase, type Unlocked } from './vault/session';
 import type { Sealed } from './vault/crypto';
 import type { Bundle } from './coach/types';
+import { deviceLabel, register, supported, unwrap, type PasskeysFile } from './vault/passkey';
 
 type Stage =
   | { kind: 'loading'; text: string }
@@ -38,6 +39,7 @@ const ensureCompiler = () => { if (!compilerStarted) { compilerStarted = true; s
 
 export default function Root() {
   const [stage, setStage] = useState<Stage>({ kind: 'loading', text: 'Opening the vault…' });
+  const [passkeys, setPasskeys] = useState<PasskeysFile>({ v: 1, passkeys: [] });
 
   async function opened(u: Unlocked) {
     ensureCompiler();
@@ -47,7 +49,8 @@ export default function Root() {
 
   useEffect(() => {
     (async () => {
-      const [vault, demo] = await Promise.all([loadVault(), loadDemo()]);
+      const [vault, demo, keys] = await Promise.all([loadVault(), loadDemo(), loadPasskeys()]);
+      setPasskeys(keys);
       const u = await unlockRemembered(vault);
       if (u) await opened(u);
       else if (demo?.problems.length) { ensureCompiler(); setStage({ kind: 'guest', vault, demo }); }
@@ -82,6 +85,14 @@ export default function Root() {
         busy={stage.busy}
         error={stage.error}
         onBack={demo ? () => setStage({ kind: 'guest', vault, demo }) : undefined}
+        onPasskey={passkeys.passkeys.length && supported() ? (keep) => {
+          setStage({ kind: 'locked', vault, demo, error: '', busy: true });
+          unwrap(passkeys).then((raw) => unlockWithRaw(vault, raw, keep)).then(opened).catch((e) => setStage({
+            kind: 'locked', vault, demo, busy: false,
+            // Closing the passkey prompt is not an error worth showing.
+            error: e?.name === 'NotAllowedError' ? '' : String(e?.message || e),
+          }));
+        } : undefined}
         onUnlock={(passphrase, keep) => {
           setStage({ kind: 'locked', vault, demo, error: '', busy: true });
           unlock(vault, passphrase, keep).then(opened).catch((e) => setStage({
@@ -101,6 +112,14 @@ export default function Root() {
       codec={codec(u)}
       connection={stage.connection}
       onLock={() => { forget().then(() => location.reload()); }}
+      passkeys={{
+        list: passkeys.passkeys.map((p) => `${p.label}, added ${p.created}`),
+        // Needs the key's bytes (a passphrase or passkey unlock in this page) and a token to commit.
+        add: u.raw && stage.connection.github && supported() ? async () => {
+          const entry = await register(u.raw!, deviceLabel());
+          setPasskeys(await stage.connection.github!.addPasskey(entry));
+        } : undefined,
+      }}
     />
   );
 }

@@ -265,6 +265,9 @@ body.resizing-y, body.resizing-y * { cursor: row-resize !important; user-select:
   border-radius: var(--radius); padding: 7px 10px; font: 13px var(--mono);
 }
 .door input[type="password"]:focus { outline: none; border-color: var(--accent); }
+.passkeys { margin: 4px 0 14px; padding-top: 12px; border-top: 1px solid var(--border); }
+.passkeys-why, .passkeys-note { margin-top: 8px !important; }
+.door-or { text-align: center; font-size: 12.5px !important; }
 .connect-lock { margin-top: 14px !important; }
 .link-btn { border: 0; background: none; padding: 0; font: inherit; cursor: pointer; }
 
@@ -277,7 +280,7 @@ body.resizing-y, body.resizing-y * { cursor: row-resize !important; user-select:
 .door p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
 .door input[type="password"] { padding: 10px 12px; font-size: 14px; }
 .door-keep { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
-.door .btn-primary { justify-content: center; height: 36px; }
+.door .btn { justify-content: center; height: 36px; }
 .door .door-error { color: var(--negative); min-height: 1.5em; font-size: 13px; }
 .door-wait { color: var(--muted); }
 .door-back { align-self: flex-start; font-size: 13px; }

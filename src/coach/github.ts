@@ -7,11 +7,13 @@
 // passphrase has opened it, and a visitor without the passphrase can't push.
 import type { Sealed } from '../vault/crypto';
 import type { History, Problem, Saved } from './types';
+import type { PasskeyEntry, PasskeysFile } from '../vault/passkey';
 
 export const OWNER = 'himeshahuja';
 export const REPO = 'Coach';
 export const BRANCH = 'main';
 export const HISTORY_PATH = 'public/vault/history.json';
+export const PASSKEYS_PATH = 'public/vault/passkeys.json';
 
 export class GitHubError extends Error {
   constructor(message: string, readonly status: number) { super(message); }
@@ -106,6 +108,18 @@ export function client(token: string) {
         return { path: HISTORY_PATH, content: JSON.stringify(await codec.seal(history)) + '\n' };
       });
       return { history, saved: saved as number | null };
+    },
+
+    // Adds a passkey to passkeys.json (plain JSON: each entry is already ciphertext).
+    async addPasskey(entry: PasskeyEntry): Promise<PasskeysFile> {
+      let file: PasskeysFile = { v: 1, passkeys: [] };
+      await commit('Add a passkey', async (ref) => {
+        const text = await read(PASSKEYS_PATH, ref);
+        const current = text ? JSON.parse(text) as PasskeysFile : { v: 1 as const, passkeys: [] };
+        file = { v: 1, passkeys: [...current.passkeys.filter((p) => p.id !== entry.id), entry] };
+        return { path: PASSKEYS_PATH, content: JSON.stringify(file, null, 2) + '\n' };
+      });
+      return file;
     },
 
   };

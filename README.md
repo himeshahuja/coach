@@ -12,6 +12,7 @@ The repo and the site are public. One problem, **LRU Cache**, is open to everyon
 - **Sealed files.** `public/vault/problems.json` holds the statements, skeletons, tests and harness, and `public/vault/history.json` holds every passing solution. Both are encrypted with AES-256-GCM. The key comes from a passphrase via PBKDF2-SHA256 (600,000 rounds). The passphrase is never stored or committed: the page asks for it and decrypts in the browser.
 - **Only the passphrase holder can push.** When a run passes, the page decrypts `history.json`, adds the new version, encrypts it again and commits it through the GitHub API. That needs a fine-grained token with Contents read and write on this repo only. The token is an Actions secret: the deploy encrypts it with the passphrase key into the built site as `vault/token.json`, and never commits it. Any device that knows the passphrase can push. Anyone else gets ciphertext.
 - **Commit messages say only "Solution for problem NN".**
+- **Passkeys.** After unlocking with the passphrase, **Add a passkey** (under Solutions) makes a passkey for this site in your password manager, such as Google Password Manager or iCloud Keychain. From then on, **Unlock with passkey** opens Coach with your fingerprint or face on every device it syncs to, and the passphrase stays the backup. The passkey's PRF secret (WebAuthn's pseudo-random function, given only after that check) wraps the vault key, and `public/vault/passkeys.json` keeps each wrapped copy. Without the passkey, those copies are ciphertext. Passkeys need no secrets in the repo.
 - **Remember this device** keeps the derived key, never the passphrase, in IndexedDB. The key is non-extractable, so it can be used but never read back. **Lock and forget this device** (under Solutions) clears the key.
 
 Code you are still working on is saved in the browser as you type. On a device where you haven't touched a problem, it opens at your latest solution.
@@ -31,7 +32,7 @@ The scripts take the passphrase from `COACH_PASSPHRASE`:
 npm run unseal                       # problems.json -> private/ (gitignored), to edit
 npm run seal                         # private/ -> problems.json, and demo.json (OPEN in scripts/seal.ts)
 npm run import-history -- <.history> # add solutions from an old checkout's .history/ folder
-COACH_NEW_PASSPHRASE=… npm run rekey # change the passphrase (then update the secret)
+COACH_NEW_PASSPHRASE=… npm run rekey # change the passphrase (then update the secret; passkeys need adding again)
 ```
 
 `private/` holds `harness.h` and a folder per problem with `problem.md`, `template.cpp` (its first line is the heading) and `name.txt`.

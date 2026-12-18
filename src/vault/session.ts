@@ -2,13 +2,17 @@
 // opens history.json (your solutions) and token.json (the GitHub token, from the
 // repo's Actions secrets, sealed into the deployed site by the workflow). "Remember this device" keeps the derived key, not the
 // passphrase, in IndexedDB as a non-extractable CryptoKey.
-import { deriveKey, open, saltOf, sealWithKey, type Sealed } from './crypto';
+import { deriveRaw, importRaw, open, saltOf, sealWithKey, type Sealed } from './crypto';
 import type { Bundle, History } from '../coach/types';
 import type { Codec } from '../coach/github';
+import { emptyPasskeys, type PasskeysFile } from './passkey';
 
 const BASE = import.meta.env.BASE_URL;
 
 export interface Unlocked {
+  // The key's bytes, present only after a passphrase or passkey unlock in this
+  // page (never after a remembered-device one): what a new passkey wraps.
+  raw?: Uint8Array<ArrayBuffer>;
   key: CryptoKey;
   vault: Sealed;
   bundle: Bundle;
@@ -24,6 +28,12 @@ async function fetchSealed(name: string): Promise<Sealed | null> {
 export async function loadDemo(): Promise<Bundle | null> {
   const res = await fetch(`${BASE}vault/demo.json`, { cache: 'no-cache' });
   return res.ok ? res.json().catch(() => null) as Promise<Bundle | null> : null;
+}
+
+// The passkeys that can unlock this site (public/vault/passkeys.json).
+export async function loadPasskeys(): Promise<PasskeysFile> {
+  const res = await fetch(`${BASE}vault/passkeys.json`, { cache: 'no-cache' }).catch(() => null);
+  return (res?.ok ? await res.json().catch(() => null) as PasskeysFile | null : null) ?? emptyPasskeys();
 }
 
 export async function loadVault(): Promise<Sealed> {
@@ -69,16 +79,24 @@ export async function unlockRemembered(vault: Sealed): Promise<Unlocked | null> 
 
 // Throws WrongPassphrase when the GCM tag doesn't verify.
 export class WrongPassphrase extends Error {}
-export async function unlock(vault: Sealed, passphrase: string, keep: boolean): Promise<Unlocked> {
-  const key = await deriveKey(passphrase, saltOf(vault), vault.kdf.iterations);
+export function unlock(vault: Sealed, passphrase: string, keep: boolean): Promise<Unlocked> {
+  return deriveRaw(passphrase, saltOf(vault), vault.kdf.iterations)
+    .then((raw) => unlockWithRaw(vault, raw, keep))
+    .catch((e) => { throw e instanceof WrongKey ? new WrongPassphrase('That passphrase does not open the vault.') : e; });
+}
+
+// The vault key's bytes, from the passphrase or a passkey.
+export class WrongKey extends Error {}
+export async function unlockWithRaw(vault: Sealed, raw: Uint8Array<ArrayBuffer>, keep: boolean): Promise<Unlocked> {
+  const key = await importRaw(raw);
   let bundle: Bundle;
   try {
     bundle = await open<Bundle>(key, vault);
   } catch {
-    throw new WrongPassphrase('That passphrase does not open the vault.');
+    throw new WrongKey('That key does not open the vault.');
   }
   if (keep) await remember(key).catch(() => {});
-  return { key, vault, bundle };
+  return { key, raw, vault, bundle };
 }
 
 // ------------------------------------------------------------------ token --

@@ -8,7 +8,7 @@ import {
   useCompiler, startCompiler, compilerReady, compile, execute, stopRun, parseDiagnostics, RUN_TIMEOUT_MS,
 } from './coach/engine';
 import Sash, { useLayoutSizes } from './components/Sash';
-import Connect, { type Link } from './components/Connect';
+import Connect, { type Link, type Passkeys } from './components/Connect';
 import {
   ProblemRow, Result, Output, Solutions, Toast, esc,
   type Busy, type Live, type ToastData, type Verdict,
@@ -37,9 +37,10 @@ interface Props {
   onUnlock?: () => void;
   connection: Connection;
   onLock: () => void;
+  passkeys?: Passkeys;
 }
 
-export default function App({ bundle, codec, connection, onLock, onUnlock }: Props) {
+export default function App({ bundle, codec, connection, onLock, onUnlock, passkeys }: Props) {
   const { problems, harness } = bundle;
   const byId = useMemo(() => Object.fromEntries(problems.map((p) => [p.id, p])), [problems]);
   const stored = getSelected();
@@ -352,7 +353,7 @@ export default function App({ bundle, codec, connection, onLock, onUnlock }: Pro
         </div>
         <div className="tab-body" id="solutions-view" role="tabpanel" hidden={shownTab !== 'solutions'}>
           <Solutions list={list} code={code} onRestore={resetTo} guest={!codec}>
-            <Connect link={connection.link} onLock={onLock} />
+            <Connect link={connection.link} onLock={onLock} passkeys={passkeys} />
           </Solutions>
         </div>
       </section>

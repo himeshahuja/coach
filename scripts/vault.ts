@@ -11,6 +11,7 @@ const VAULT = path.join(ROOT, 'public', 'vault');
 export const files = {
   problems: path.join(VAULT, 'problems.json'),
   history: path.join(VAULT, 'history.json'),
+  passkeys: path.join(VAULT, 'passkeys.json'),
   demo: path.join(VAULT, 'demo.json'), // not sealed: the problems anyone can try
 };
 
