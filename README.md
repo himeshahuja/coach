@@ -10,9 +10,9 @@ The repo and the site are public. One problem, **LRU Cache**, is open to everyon
 
 - **The open problem.** `public/vault/demo.json` is plain JSON with LRU Cache and the test harness. Visitors' code stays in their own browser, and nothing they run is pushed.
 - **Sealed files.** `public/vault/problems.json` holds the statements, skeletons, tests and harness, and `public/vault/history.json` holds every passing solution. Both are encrypted with AES-256-GCM. The key comes from a passphrase via PBKDF2-SHA256 (600,000 rounds). The passphrase is never stored or committed: the page asks for it and decrypts in the browser.
-- **Only the passphrase holder can push.** When a run passes, the page decrypts `history.json`, adds the new version, encrypts it again and commits it through the GitHub API. That needs a fine-grained token with Contents read and write on this repo only. You paste it once after unlocking. The page encrypts it with the same key and commits it as `public/vault/token.json`, so any device that knows the passphrase can push. Anyone else gets ciphertext.
+- **Only the passphrase holder can push.** When a run passes, the page decrypts `history.json`, adds the new version, encrypts it again and commits it through the GitHub API. That needs a fine-grained token with Contents read and write on this repo only. The token is an Actions secret: the deploy encrypts it with the passphrase key into the built site as `vault/token.json`, and never commits it. Any device that knows the passphrase can push. Anyone else gets ciphertext.
 - **Commit messages say only "Solution for problem NN".**
-- **Remember this device** keeps the derived key, never the passphrase, in IndexedDB. The key is non-extractable, so it can be used but never read back. **Lock and forget this device** (under Solutions) clears the key and the token.
+- **Remember this device** keeps the derived key, never the passphrase, in IndexedDB. The key is non-extractable, so it can be used but never read back. **Lock and forget this device** (under Solutions) clears the key.
 
 Code you are still working on is saved in the browser as you type. On a device where you haven't touched a problem, it opens at your latest solution.
 
@@ -31,9 +31,18 @@ The scripts take the passphrase from `COACH_PASSPHRASE`:
 npm run unseal                       # problems.json -> private/ (gitignored), to edit
 npm run seal                         # private/ -> problems.json, and demo.json (OPEN in scripts/seal.ts)
 npm run import-history -- <.history> # add solutions from an old checkout's .history/ folder
-COACH_NEW_PASSPHRASE=… npm run rekey # change the passphrase (paste the token again after)
+COACH_NEW_PASSPHRASE=… npm run rekey # change the passphrase (then update the secret)
 ```
 
 `private/` holds `harness.h` and a folder per problem with `problem.md`, `template.cpp` (its first line is the heading) and `name.txt`.
+
+The deploy needs two repository secrets (Settings → Secrets and variables → Actions):
+
+| Secret | Value |
+| --- | --- |
+| `COACH_PASSPHRASE` | The passphrase |
+| `COACH_GITHUB_TOKEN` | A fine-grained token: this repo only, Contents read and write |
+
+Without them the site still works, but can't push solutions. After changing either, run the deploy workflow again (Actions → Deploy to GitHub Pages → Run workflow).
 
 Pushes to `main` deploy to GitHub Pages through `.github/workflows/deploy.yml`, except for commits that only add a solution: the page reads the history from GitHub, so they need no rebuild.

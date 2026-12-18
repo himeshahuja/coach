@@ -11,7 +11,8 @@
     "seal": "node scripts/seal.ts",
     "unseal": "node scripts/unseal.ts",
     "import-history": "node scripts/import-history.ts",
-    "rekey": "node scripts/rekey.ts"
+    "rekey": "node scripts/rekey.ts",
+    "seal-token": "node scripts/seal-token.ts"
   },
   "dependencies": {
     "@bjorn3/browser_wasi_shim": "^0.4.2",

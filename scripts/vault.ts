@@ -11,7 +11,6 @@ const VAULT = path.join(ROOT, 'public', 'vault');
 export const files = {
   problems: path.join(VAULT, 'problems.json'),
   history: path.join(VAULT, 'history.json'),
-  token: path.join(VAULT, 'token.json'),
   demo: path.join(VAULT, 'demo.json'), // not sealed: the problems anyone can try
 };
 
@@ -41,6 +40,5 @@ export async function vaultKey(pass = passphrase()) {
     write,
     bundle: async () => { const b = readBox(files.problems); return b ? open<Bundle>(key, b) : null; },
     history: async (): Promise<History> => { const b = readBox(files.history); return b ? open<History>(key, b) : { v: 1, problems: {} }; },
-    token: async () => { const b = readBox(files.token); return b ? open<string>(key, b) : null; },
   };
 }

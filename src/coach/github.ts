@@ -1,11 +1,10 @@
-// This repo is the database. Two sealed files in it change as you work:
-//
-//   public/vault/history.json   every version that passed all its tests
-//   public/vault/token.json     the GitHub token that lets this page push
+// This repo is the database: public/vault/history.json, sealed, holds every
+// version that passed all its tests, and the page commits to it as you solve.
 //
 // Reads and writes go through the GitHub API with a fine-grained token that can
-// write to this repo only. The page holds it only once the passphrase has
-// opened token.json, so a visitor without the passphrase can't push.
+// write to this repo only. It lives in the repo's Actions secrets; the deploy
+// seals it into the site as vault/token.json, so the page holds it only once the
+// passphrase has opened it, and a visitor without the passphrase can't push.
 import type { Sealed } from '../vault/crypto';
 import type { History, Problem, Saved } from './types';
 
@@ -13,7 +12,6 @@ export const OWNER = 'himeshahuja';
 export const REPO = 'Coach';
 export const BRANCH = 'main';
 export const HISTORY_PATH = 'public/vault/history.json';
-export const TOKEN_PATH = 'public/vault/token.json';
 
 export class GitHubError extends Error {
   constructor(message: string, readonly status: number) { super(message); }
@@ -110,8 +108,6 @@ export function client(token: string) {
       return { history, saved: saved as number | null };
     },
 
-    // Store the sealed token in the repo, so every device can unlock it.
-    storeToken: (sealed: string) => commit('Store the sealed GitHub token', async () => ({ path: TOKEN_PATH, content: sealed + '\n' })),
   };
 }
 

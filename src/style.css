@@ -260,13 +260,11 @@ body.resizing-y, body.resizing-y * { cursor: row-resize !important; user-select:
 .connect p { margin: 0 0 10px; }
 .connect a, .link-btn { color: var(--accent); }
 .connect .mono { color: var(--text); }
-.connect-row { display: flex; gap: 8px; }
-.connect-row input, .door input[type="password"] {
+.door input[type="password"] {
   flex: 1; min-width: 0; background: var(--editor); color: var(--text); border: 1px solid var(--control);
   border-radius: var(--radius); padding: 7px 10px; font: 13px var(--mono);
 }
-.connect-row input:focus, .door input[type="password"]:focus { outline: none; border-color: var(--accent); }
-.connect-error { color: var(--negative); margin-top: 8px !important; }
+.door input[type="password"]:focus { outline: none; border-color: var(--accent); }
 .connect-lock { margin-top: 14px !important; }
 .link-btn { border: 0; background: none; padding: 0; font: inherit; cursor: pointer; }
 

@@ -4,7 +4,7 @@ import App, { type Connection } from './App';
 import Unlock from './components/Unlock';
 import { startCompiler } from './coach/engine';
 import { client, GitHubError } from './coach/github';
-import { codec, forget, loadDemo, loadToken, loadVault, sealToken, siteHistory, unlock, unlockRemembered, WrongPassphrase, type Unlocked } from './vault/session';
+import { codec, forget, loadDemo, loadToken, loadVault, siteHistory, unlock, unlockRemembered, WrongPassphrase, type Unlocked } from './vault/session';
 import type { Sealed } from './vault/crypto';
 import type { Bundle } from './coach/types';
 
@@ -24,7 +24,7 @@ async function connectWith(u: Unlocked, token: string | null): Promise<Connectio
   if (token) {
     const github = client(token);
     try {
-      return { github, history: await github.history(codec(u)), link: { state: 'connected', stored: 'repo' } };
+      return { github, history: await github.history(codec(u)), link: { state: 'connected' } };
     } catch (e) {
       return { github: null, history: await siteHistory(u), link: { state: 'broken', why: why(e) } };
     }
@@ -70,7 +70,6 @@ export default function Root() {
         bundle={demo}
         codec={null}
         connection={{ github: null, history: { v: 1, problems: {} }, link: { state: 'guest' } }}
-        onToken={() => Promise.reject(new Error('Unlock first.'))}
         onLock={() => {}}
         onUnlock={() => setStage({ kind: 'locked', vault, demo, error: '', busy: false })}
       />
@@ -101,14 +100,6 @@ export default function Root() {
       bundle={u.bundle}
       codec={codec(u)}
       connection={stage.connection}
-      onToken={async (token) => {
-        const github = client(token);
-        try { await github.check(); } catch (e) { throw new Error(`GitHub refused it: ${why(e)}.`); }
-        const sealed = await sealToken(u, token);
-        let stored: 'repo' | 'browser' = 'repo';
-        try { await github.storeToken(sealed); } catch { stored = 'browser'; }
-        return { github, history: await github.history(codec(u)), link: { state: 'connected', stored } };
-      }}
       onLock={() => { forget().then(() => location.reload()); }}
     />
   );

@@ -90,7 +90,7 @@ function pushNote(push?: Push): string {
     case 'saved': return `Pushed to GitHub as solution #${push.n}.`;
     case 'same': return 'Same code as the latest solution, so nothing new was pushed.';
     case 'failed': return `Not pushed: ${push.why}`;
-    case 'offline': return 'Not pushed: connect GitHub under Solutions to keep it.';
+    case 'offline': return 'Not pushed: this deploy has no GitHub token (see Solutions).';
     case 'guest': return 'This is the open demo, so nothing is saved beyond this browser.';
     default: return '';
   }

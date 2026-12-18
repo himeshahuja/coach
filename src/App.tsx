@@ -36,19 +36,16 @@ interface Props {
   codec: Codec | null; // null in the open demo
   onUnlock?: () => void;
   connection: Connection;
-  onToken: (token: string) => Promise<Connection>;
   onLock: () => void;
 }
 
-export default function App({ bundle, codec, connection, onToken, onLock, onUnlock }: Props) {
+export default function App({ bundle, codec, connection, onLock, onUnlock }: Props) {
   const { problems, harness } = bundle;
   const byId = useMemo(() => Object.fromEntries(problems.map((p) => [p.id, p])), [problems]);
   const stored = getSelected();
   const firstId = stored && byId[stored] ? stored : problems[0].id;
 
-  const [conn, setConn] = useState(connection);
-  const connRef = useRef(conn);
-  connRef.current = conn;
+  const connRef = useRef(connection);
   // id -> the latest solution in the repo (what a draft is measured against), and the code in this browser.
   const repoCode = useRef(Object.fromEntries(problems.map((p) => [p.id, latestCode(connection.history, p.id)])));
   const saved = useRef(Object.fromEntries(problems.map((p) => [p.id, initialCode(p, repoCode.current[p.id])])));
@@ -212,13 +209,6 @@ export default function App({ bundle, codec, connection, onToken, onLock, onUnlo
     setSolutions(history.problems);
   }
 
-  async function connect(token: string) {
-    const next = await onToken(token);
-    setConn(next);
-    adopt(next.history);
-    setToast({ text: 'Connected. Passing code will be pushed to GitHub.' });
-  }
-
   // ----------------------------------------------------------------- setup --
   useLayoutEffect(() => {
     const ed = createEditor(editorHost.current!, {
@@ -362,7 +352,7 @@ export default function App({ bundle, codec, connection, onToken, onLock, onUnlo
         </div>
         <div className="tab-body" id="solutions-view" role="tabpanel" hidden={shownTab !== 'solutions'}>
           <Solutions list={list} code={code} onRestore={resetTo} guest={!codec}>
-            <Connect link={conn.link} onToken={connect} onLock={onLock} />
+            <Connect link={connection.link} onLock={onLock} />
           </Solutions>
         </div>
       </section>

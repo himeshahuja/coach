@@ -29,6 +29,18 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      # The token that lets the page push solutions, sealed with the passphrase
+      # into the built site only. Both come from Settings > Secrets > Actions.
+      - name: Seal the GitHub token into the site
+        env:
+          COACH_PASSPHRASE: ${{ secrets.COACH_PASSPHRASE }}
+          COACH_GITHUB_TOKEN: ${{ secrets.COACH_GITHUB_TOKEN }}
+        run: |
+          if [ -n "$COACH_PASSPHRASE" ] && [ -n "$COACH_GITHUB_TOKEN" ]; then
+            npm run seal-token -- dist/vault/token.json
+          else
+            echo "::warning::COACH_PASSPHRASE or COACH_GITHUB_TOKEN is not set, so the site can't push solutions."
+          fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

@@ -1,13 +1,12 @@
 // Unlocking: the passphrase opens public/vault/problems.json, and the same key
-// opens history.json (your solutions) and token.json (the GitHub token, sealed
-// by this page the first time you paste it). "Remember this device" keeps the derived key, not the
+// opens history.json (your solutions) and token.json (the GitHub token, from the
+// repo's Actions secrets, sealed into the deployed site by the workflow). "Remember this device" keeps the derived key, not the
 // passphrase, in IndexedDB as a non-extractable CryptoKey.
 import { deriveKey, open, saltOf, sealWithKey, type Sealed } from './crypto';
 import type { Bundle, History } from '../coach/types';
 import type { Codec } from '../coach/github';
 
 const BASE = import.meta.env.BASE_URL;
-const TOKEN_CACHE = 'coach.token';
 
 export interface Unlocked {
   key: CryptoKey;
@@ -54,7 +53,6 @@ async function idb<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRe
 }
 const remember = (key: CryptoKey) => idb('readwrite', (s) => s.put(key, 'vault'));
 export const forget = async () => {
-  localStorage.removeItem(TOKEN_CACHE);
   await idb('readwrite', (s) => s.delete('vault')).catch(() => {});
 };
 
@@ -84,21 +82,11 @@ export async function unlock(vault: Sealed, passphrase: string, keep: boolean): 
 }
 
 // ------------------------------------------------------------------ token --
-// This browser's copy first (it's there the moment you paste), then the site's.
+// Only in the deployed site: the workflow seals it from the secrets at build time.
 export async function loadToken(u: Unlocked): Promise<string | null> {
-  const cached = localStorage.getItem(TOKEN_CACHE);
-  for (const box of [cached ? JSON.parse(cached) as Sealed : null, await fetchSealed('token.json')]) {
-    if (!box) continue;
-    try { return await open<string>(u.key, box); } catch { /* sealed with an older key */ }
-  }
-  return null;
-}
-
-export async function sealToken(u: Unlocked, token: string): Promise<string> {
-  const box = await sealWithKey(u.key, saltOf(u.vault), u.vault.kdf.iterations, token);
-  const text = JSON.stringify(box);
-  localStorage.setItem(TOKEN_CACHE, text);
-  return text;
+  const box = await fetchSealed('token.json');
+  if (!box) return null;
+  try { return await open<string>(u.key, box); } catch { return null; }
 }
 
 // ---------------------------------------------------------------- history --
