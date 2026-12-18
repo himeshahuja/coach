@@ -175,14 +175,15 @@ Checked against this standard on 2026-12-18.
 
 **Already standard**
 
-- **Name:** `coach` / Coach in the repo, `package.json`, `<title>` and README.
+- **Name:** `coach` / Coach in the repo, `package.json`, `<title>`, favicon and README.
 - **Stack and deploy:** React + TypeScript + Vite, Vitest, `deploy.yml` (with the vault secrets step).
 - **Live demo page:** `https://himeshahuja.github.io/coach/`, where LRU Cache is open to everyone.
+- **Design:** the page chrome is on Cardstock & Forest: the sheet on cardstock, the editor and controls on forest, Jost and IBM Plex Mono, 2px corners. Monaco has a matching `coach-dark` theme (forest-deep editor, cardstock text, soft keywords, deep strings). Spark marks only **Run tests**, the passing verdict, the progress bar and focus.
+- **Favicon:** `public/favicon.svg`, redrawn to section 3: cardstock braces on a forest-deep tile around a spark square.
+- **Demo GIF:** `docs/demo.gif` runs LRU Cache's skeleton (every test fails), writes the class in, and runs it again to 35 of 35 checks.
+- **README:** follows the section 5 template, with the vault under Implementation.
+- **Portfolio card:** Coach is on the portfolio, with its own world.
 
 **To do**
 
-- [ ] **Design:** not on Cardstock & Forest. The page is a dark editor theme (`--ground #16191d`, amber accent) set in Public Sans, Source Serif 4 and JetBrains Mono, with no `src/design/`. Move the page chrome to the palette and Jost / IBM Plex Mono; give Monaco a matching theme (forest-deep editor, cardstock text, spark for the one highlight).
-- [ ] **Favicon:** `public/favicon.svg` is a 32-unit tile in `#171719` with white braces and a blue dot. Redraw it to section 3 and add its `<title>`.
-- [ ] **Demo GIF:** none. Record LRU Cache being written and its tests going green.
-- [ ] **README:** sections are an intro / Public repo, private problems / Development. Rewrite to the section 5 template; the vault design fits under Implementation.
-- [ ] **Portfolio card:** add Coach to the portfolio.
+- Nothing open.

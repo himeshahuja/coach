@@ -14,7 +14,7 @@ export default function Unlock({ onUnlock, onPasskey, onBack, error, busy }: {
   return (
     <main className="door">
       <form className="door-card" onSubmit={submit}>
-        <svg className="door-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M12 8c-3 0-3 2-3 4s0 4-2 4c2 0 2 2 2 4s0 4 3 4M20 8c3 0 3 2 3 4s0 4 2 4c-2 0-2 2-2 4s0 4-3 4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /><circle cx="16" cy="16" r="2" fill="var(--accent)" /></svg>
+        <svg className="door-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M12 7c-3 0-3 2-3 4.5s0 4.5-2.5 4.5c2.5 0 2.5 2 2.5 4.5s0 4.5 3 4.5M20 7c3 0 3 2 3 4.5s0 4.5 2.5 4.5c-2.5 0-2.5 2-2.5 4.5s0 4.5-3 4.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square" strokeLinejoin="round" /><rect x="14" y="14" width="4" height="4" fill="var(--accent)" /></svg>
         <h1>Coach</h1>
         <p>A private practice room for C++ class-design problems. One problem is open to everyone; the rest are encrypted, and your passkey or the passphrase opens them in this browser.</p>
         {onPasskey && (

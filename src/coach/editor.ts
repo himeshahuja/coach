@@ -8,33 +8,50 @@ import type { Diagnostic } from './types';
 
 self.MonacoEnvironment = { getWorker: () => new EditorWorker() };
 
-// VS Code's Dark+ colours.
+// Cardstock & Forest (DESIGN.md): cardstock code on forest-deep, keywords in
+// on-forest-soft, literals in cardstock-deep, comments faint, and the spark
+// only for the cursor. Weight, not hue, would be the next step: the palette
+// has no syntax colours on purpose.
 const CONTROL = ['if', 'else', 'for', 'while', 'do', 'switch', 'case', 'default', 'break', 'continue',
   'return', 'goto', 'try', 'catch', 'throw', 'co_return', 'co_await', 'co_yield'];
 const css = getComputedStyle(document.documentElement);
-const bg = css.getPropertyValue('--editor').trim() || '#1e1e1e';
+const bg = css.getPropertyValue('--editor').trim() || '#12261A';
+const INK = 'E8DFCB', SOFT = 'B9BDA8', DEEP = 'D8CCB0', FAINT = '7F8876';
 monaco.editor.defineTheme('coach-dark', {
   base: 'vs-dark',
   inherit: true,
   rules: [
-    { token: 'comment', foreground: '6A9955' },
-    { token: 'keyword', foreground: '569CD6' },
-    ...CONTROL.map((k) => ({ token: `keyword.${k}`, foreground: 'C586C0' })),
-    { token: 'keyword.directive', foreground: 'C586C0' },
-    { token: 'string', foreground: 'CE9178' },
-    { token: 'number', foreground: 'B5CEA8' },
-    { token: 'identifier', foreground: 'D4D4D4' },
-    { token: 'delimiter', foreground: 'D4D4D4' },
+    { token: '', foreground: INK },
+    { token: 'comment', foreground: FAINT },
+    { token: 'keyword', foreground: SOFT },
+    ...CONTROL.map((k) => ({ token: `keyword.${k}`, foreground: SOFT })),
+    { token: 'keyword.directive', foreground: SOFT },
+    { token: 'string', foreground: DEEP },
+    { token: 'number', foreground: DEEP },
+    { token: 'identifier', foreground: INK },
+    { token: 'delimiter', foreground: SOFT },
   ],
   colors: {
     'editor.background': bg,
+    'editor.foreground': `#${INK}`,
     'editorGutter.background': bg,
     'minimap.background': bg,
-    'editor.lineHighlightBackground': '#ffffff0a',
+    'editorCursor.foreground': '#CDEB3B',
+    'editor.selectionBackground': '#2B5339',
+    'editor.inactiveSelectionBackground': '#1F3D2B',
+    'editor.lineHighlightBackground': '#1F3D2B80',
     'editor.lineHighlightBorder': '#00000000',
-    'editorLineNumber.foreground': '#565d68',
-    'editorLineNumber.activeForeground': '#c6c6c6',
+    'editorLineNumber.foreground': `#${FAINT}`,
+    'editorLineNumber.activeForeground': `#${INK}`,
+    'editorIndentGuide.background1': '#2B5339',
+    'editorBracketHighlight.foreground1': `#${SOFT}`,
+    'editorBracketHighlight.foreground2': `#${DEEP}`,
+    'editorBracketHighlight.foreground3': `#${INK}`,
     'editorStickyScroll.background': bg,
+    'editorWidget.background': '#1F3D2B',
+    'editorSuggestWidget.background': '#1F3D2B',
+    'editorError.foreground': `#${DEEP}`,
+    'editorWarning.foreground': `#${SOFT}`,
   },
 });
 
@@ -56,7 +73,7 @@ export function createEditor(parent: HTMLElement, { onChange }: { onChange: (tex
     model: null,
     theme: 'coach-dark',
     automaticLayout: true,
-    fontFamily: "'JetBrains Mono', Menlo, Monaco, 'Courier New', monospace",
+    fontFamily: "'IBM Plex Mono', Menlo, Monaco, 'Courier New', monospace",
     fontSize: 13,
     lineHeight: 21,
     fontLigatures: false,
