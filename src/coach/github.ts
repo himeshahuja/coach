@@ -10,7 +10,7 @@ import type { History, Problem, Saved } from './types';
 import type { PasskeyEntry, PasskeysFile } from '../vault/passkey';
 
 export const OWNER = 'himeshahuja';
-export const REPO = 'Coach';
+export const REPO = 'coach';
 export const BRANCH = 'main';
 export const HISTORY_PATH = 'public/vault/history.json';
 export const PASSKEYS_PATH = 'public/vault/passkeys.json';

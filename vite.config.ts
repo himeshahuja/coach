@@ -1,9 +1,9 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// Served from https://himeshahuja.github.io/Coach/
+// Served from https://himeshahuja.github.io/coach/
 export default defineConfig({
-  base: '/Coach/',
+  base: '/coach/',
   plugins: [react()],
   // @yowasp/clang finds its .wasm files next to itself via import.meta.url,
   // so it must not be pre-bundled.

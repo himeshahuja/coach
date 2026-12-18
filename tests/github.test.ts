@@ -25,7 +25,7 @@ function fakeGitHub(files: Record<string, string>) {
   const calls: string[] = [];
 
   vi.stubGlobal('fetch', vi.fn(async (url: string, init: RequestInit) => {
-    const path = url.replace('https://api.github.com/repos/himeshahuja/Coach', '');
+    const path = url.replace('https://api.github.com/repos/himeshahuja/coach', '');
     const method = init.method || 'GET';
     const body = init.body ? JSON.parse(String(init.body)) : undefined;
     calls.push(`${method} ${path}`);

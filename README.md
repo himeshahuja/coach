@@ -1,6 +1,6 @@
 # Coach
 
-A practice room for C++ class-design interview problems: 24 problems, each with a written statement, a skeleton to fill in and the tests that grade it. It runs at **https://himeshahuja.github.io/Coach/**, from any browser.
+A practice room for C++ class-design interview problems: 24 problems, each with a written statement, a skeleton to fill in and the tests that grade it. It runs at **https://himeshahuja.github.io/coach/**, from any browser.
 
 The editor is the one inside VS Code. **Run tests** compiles with clang 22, which runs as WebAssembly in the page (about 100 MB on the first load, cached after that), and runs the problem's tests. Every version that passes them all is kept, and **Solutions** puts any of them back.
 
@@ -21,7 +21,7 @@ Code you are still working on is saved in the browser as you type. On a device w
 
 ```
 npm install
-npm run dev        # http://localhost:5173/Coach/
+npm run dev        # http://localhost:5173/coach/
 npm test           # the vault and the history commits
 npm run build
 ```
