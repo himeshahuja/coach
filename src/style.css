@@ -282,6 +282,8 @@ body.resizing-y, body.resizing-y * { cursor: row-resize !important; user-select:
 .door .btn-primary { justify-content: center; height: 36px; }
 .door .door-error { color: var(--negative); min-height: 1.5em; font-size: 13px; }
 .door-wait { color: var(--muted); }
+.door-back { align-self: flex-start; font-size: 13px; }
+.locked { margin: 0; padding: 12px 16px; color: var(--muted); font-size: 12.5px; border-top: 1px solid var(--border); }
 
 .toast {
   position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); display: flex; gap: 16px; align-items: center; z-index: 10;

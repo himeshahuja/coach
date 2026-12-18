@@ -4,12 +4,14 @@ import App, { type Connection } from './App';
 import Unlock from './components/Unlock';
 import { startCompiler } from './coach/engine';
 import { client, GitHubError } from './coach/github';
-import { codec, forget, loadToken, loadVault, sealToken, siteHistory, unlock, unlockRemembered, WrongPassphrase, type Unlocked } from './vault/session';
+import { codec, forget, loadDemo, loadToken, loadVault, sealToken, siteHistory, unlock, unlockRemembered, WrongPassphrase, type Unlocked } from './vault/session';
 import type { Sealed } from './vault/crypto';
+import type { Bundle } from './coach/types';
 
 type Stage =
   | { kind: 'loading'; text: string }
-  | { kind: 'locked'; vault: Sealed; error: string; busy: boolean }
+  | { kind: 'guest'; vault: Sealed; demo: Bundle }
+  | { kind: 'locked'; vault: Sealed; demo: Bundle | null; error: string; busy: boolean }
   | { kind: 'open'; u: Unlocked; connection: Connection }
   | { kind: 'failed'; text: string };
 
@@ -30,21 +32,26 @@ async function connectWith(u: Unlocked, token: string | null): Promise<Connectio
   return { github: null, history: await siteHistory(u), link: { state: 'none' } };
 }
 
+// ~100 MB the first time; started once, by the demo or by unlocking.
+let compilerStarted = false;
+const ensureCompiler = () => { if (!compilerStarted) { compilerStarted = true; startCompiler(); } };
+
 export default function Root() {
   const [stage, setStage] = useState<Stage>({ kind: 'loading', text: 'Opening the vault…' });
 
   async function opened(u: Unlocked) {
-    startCompiler(); // ~100 MB the first time, so only once unlocked
+    ensureCompiler();
     setStage({ kind: 'loading', text: 'Loading your code from GitHub…' });
     setStage({ kind: 'open', u, connection: await connectWith(u, await loadToken(u)) });
   }
 
   useEffect(() => {
     (async () => {
-      const vault = await loadVault();
+      const [vault, demo] = await Promise.all([loadVault(), loadDemo()]);
       const u = await unlockRemembered(vault);
       if (u) await opened(u);
-      else setStage({ kind: 'locked', vault, error: '', busy: false });
+      else if (demo?.problems.length) { ensureCompiler(); setStage({ kind: 'guest', vault, demo }); }
+      else setStage({ kind: 'locked', vault, demo: null, error: '', busy: false });
     })().catch((e) => setStage({ kind: 'failed', text: String(e?.message || e) }));
   }, []);
 
@@ -55,16 +62,31 @@ export default function Root() {
   if (stage.kind === 'loading' || stage.kind === 'failed') {
     return <main className="door"><p className={stage.kind === 'failed' ? 'door-error' : 'door-wait'}>{stage.text}</p></main>;
   }
+  if (stage.kind === 'guest') {
+    const { vault, demo } = stage;
+    return (
+      <App
+        key="guest"
+        bundle={demo}
+        codec={null}
+        connection={{ github: null, history: { v: 1, problems: {} }, link: { state: 'guest' } }}
+        onToken={() => Promise.reject(new Error('Unlock first.'))}
+        onLock={() => {}}
+        onUnlock={() => setStage({ kind: 'locked', vault, demo, error: '', busy: false })}
+      />
+    );
+  }
   if (stage.kind === 'locked') {
-    const { vault } = stage;
+    const { vault, demo } = stage;
     return (
       <Unlock
         busy={stage.busy}
         error={stage.error}
+        onBack={demo ? () => setStage({ kind: 'guest', vault, demo }) : undefined}
         onUnlock={(passphrase, keep) => {
-          setStage({ kind: 'locked', vault, error: '', busy: true });
+          setStage({ kind: 'locked', vault, demo, error: '', busy: true });
           unlock(vault, passphrase, keep).then(opened).catch((e) => setStage({
-            kind: 'locked', vault, busy: false,
+            kind: 'locked', vault, demo, busy: false,
             error: e instanceof WrongPassphrase ? e.message : String(e?.message || e),
           }));
         }}
@@ -75,6 +97,7 @@ export default function Root() {
   const { u } = stage;
   return (
     <App
+      key="owner"
       bundle={u.bundle}
       codec={codec(u)}
       connection={stage.connection}

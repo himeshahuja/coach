@@ -6,6 +6,9 @@
 //   private/NN_name/name.txt     the short name in the problem list
 //
 //   COACH_PASSPHRASE=... npm run seal
+//
+// It also writes public/vault/demo.json, unencrypted: the problems in OPEN,
+// which anyone can try without the passphrase.
 import fs from 'node:fs';
 import path from 'node:path';
 import { files, PRIVATE, vaultKey } from './vault.ts';
@@ -32,6 +35,11 @@ const problems: Problem[] = fs.readdirSync(PRIVATE)
     };
   });
 
+const OPEN = ['24_lru_cache'];
+
 const bundle: Bundle = { problems, harness: read('harness.h'), sealedAt: new Date().toISOString() };
 await (await vaultKey()).write(files.problems, bundle);
-console.log(`Sealed ${problems.length} problems into public/vault/problems.json.`);
+const open = problems.filter((p) => OPEN.includes(p.id));
+const demo: Bundle = { ...bundle, problems: open, locked: problems.length - open.length };
+fs.writeFileSync(files.demo, JSON.stringify(demo) + '\n');
+console.log(`Sealed ${problems.length} problems into public/vault/problems.json; ${open.length} open in demo.json.`);

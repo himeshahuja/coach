@@ -12,6 +12,7 @@ export const files = {
   problems: path.join(VAULT, 'problems.json'),
   history: path.join(VAULT, 'history.json'),
   token: path.join(VAULT, 'token.json'),
+  demo: path.join(VAULT, 'demo.json'), // not sealed: the problems anyone can try
 };
 
 const readBox = (file: string): Sealed | null => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null);

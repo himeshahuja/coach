@@ -21,6 +21,12 @@ async function fetchSealed(name: string): Promise<Sealed | null> {
   return res.json().catch(() => null) as Promise<Sealed | null>;
 }
 
+// The open problems, for visitors without the passphrase.
+export async function loadDemo(): Promise<Bundle | null> {
+  const res = await fetch(`${BASE}vault/demo.json`, { cache: 'no-cache' });
+  return res.ok ? res.json().catch(() => null) as Promise<Bundle | null> : null;
+}
+
 export async function loadVault(): Promise<Sealed> {
   const v = await fetchSealed('problems.json');
   if (!v) throw new Error('The sealed problems (vault/problems.json) are missing from this site.');

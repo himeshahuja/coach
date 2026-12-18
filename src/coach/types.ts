@@ -13,6 +13,7 @@ export interface Bundle {
   problems: Problem[];
   harness: string;
   sealedAt: string;
+  locked?: number; // in the open demo: how many problems the passphrase adds
 }
 
 export interface Solution {

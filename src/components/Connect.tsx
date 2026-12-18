@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react';
 import { OWNER, REPO } from '../coach/github';
 
 export type Link =
+  | { state: 'guest' }
   | { state: 'none' }
   | { state: 'connected'; stored: 'repo' | 'browser' }
   | { state: 'broken'; why: string };
@@ -31,6 +32,7 @@ export default function Connect({ link, onToken, onLock }: {
     }
   }
 
+  if (link.state === 'guest') return null;
   return (
     <section className="connect">
       {link.state === 'connected' ? (

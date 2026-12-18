@@ -11,7 +11,7 @@ export type Verdict =
   | { kind: 'fail'; passed: number; failed: number }
   | { kind: 'compile' } | { kind: 'crash' } | { kind: 'stopped' } | { kind: 'broken' };
 // Where a passing run went: pushing, pushed as #n, unchanged, or not pushed (why).
-export type Push = { state: 'pushing' } | { state: 'saved'; n: number } | { state: 'same' } | { state: 'failed'; why: string } | { state: 'offline' };
+export type Push = { state: 'pushing' } | { state: 'saved'; n: number } | { state: 'same' } | { state: 'failed'; why: string } | { state: 'offline' } | { state: 'guest' };
 export interface Live {
   code: string;
   out: string;
@@ -91,6 +91,7 @@ function pushNote(push?: Push): string {
     case 'same': return 'Same code as the latest solution, so nothing new was pushed.';
     case 'failed': return `Not pushed: ${push.why}`;
     case 'offline': return 'Not pushed: connect GitHub under Solutions to keep it.';
+    case 'guest': return 'This is the open demo, so nothing is saved beyond this browser.';
     default: return '';
   }
 }
@@ -163,8 +164,8 @@ export function Output({ live, filename }: { live: Live; filename: string }) {
   return <pre className="out" dangerouslySetInnerHTML={{ __html: colorize(text, filename) }} />;
 }
 
-export function Solutions({ list, code, onRestore, children }: {
-  list: Saved[]; code: string;
+export function Solutions({ list, code, onRestore, guest, children }: {
+  list: Saved[]; code: string; guest?: boolean;
   onRestore: (n: number) => void; children?: ReactNode;
 }) {
   return (
@@ -185,6 +186,11 @@ export function Solutions({ list, code, onRestore, children }: {
             );
           })}
         </ol>
+      ) : guest ? (
+        <p className="out-empty">
+          This is the open demo. Your code is kept in this browser as you type; passing versions are saved
+          only once Coach is unlocked.
+        </p>
       ) : (
         <p className="out-empty">
           No solutions yet. Each time every test passes, that version of your code is sealed into

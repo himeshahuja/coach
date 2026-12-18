@@ -6,8 +6,9 @@ The editor is the one inside VS Code. **Run tests** compiles with clang 22, whic
 
 ## Public repo, private problems
 
-The repo and the site are public, but the problems and solutions are not:
+The repo and the site are public. One problem, **LRU Cache**, is open to everyone: the site opens on it, and anyone can write code and run its tests. The other 23 problems and every solution are not public:
 
+- **The open problem.** `public/vault/demo.json` is plain JSON with LRU Cache and the test harness. Visitors' code stays in their own browser, and nothing they run is pushed.
 - **Sealed files.** `public/vault/problems.json` holds the statements, skeletons, tests and harness, and `public/vault/history.json` holds every passing solution. Both are encrypted with AES-256-GCM. The key comes from a passphrase via PBKDF2-SHA256 (600,000 rounds). The passphrase is never stored or committed: the page asks for it and decrypts in the browser.
 - **Only the passphrase holder can push.** When a run passes, the page decrypts `history.json`, adds the new version, encrypts it again and commits it through the GitHub API. That needs a fine-grained token with Contents read and write on this repo only. You paste it once after unlocking. The page encrypts it with the same key and commits it as `public/vault/token.json`, so any device that knows the passphrase can push. Anyone else gets ciphertext.
 - **Commit messages say only "Solution for problem NN".**
@@ -28,7 +29,7 @@ The scripts take the passphrase from `COACH_PASSPHRASE`:
 
 ```
 npm run unseal                       # problems.json -> private/ (gitignored), to edit
-npm run seal                         # private/ -> problems.json
+npm run seal                         # private/ -> problems.json, and demo.json (OPEN in scripts/seal.ts)
 npm run import-history -- <.history> # add solutions from an old checkout's .history/ folder
 COACH_NEW_PASSPHRASE=… npm run rekey # change the passphrase (paste the token again after)
 ```

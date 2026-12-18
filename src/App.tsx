@@ -33,13 +33,14 @@ const latestCode = (h: History, id: string) => h.problems[id]?.at(-1)?.code ?? n
 
 interface Props {
   bundle: Bundle;
-  codec: Codec;
+  codec: Codec | null; // null in the open demo
+  onUnlock?: () => void;
   connection: Connection;
   onToken: (token: string) => Promise<Connection>;
   onLock: () => void;
 }
 
-export default function App({ bundle, codec, connection, onToken, onLock }: Props) {
+export default function App({ bundle, codec, connection, onToken, onLock, onUnlock }: Props) {
   const { problems, harness } = bundle;
   const byId = useMemo(() => Object.fromEntries(problems.map((p) => [p.id, p])), [problems]);
   const stored = getSelected();
@@ -181,10 +182,10 @@ export default function App({ bundle, codec, connection, onToken, onLock }: Prop
     const pass = result.kind === 'pass';
     updateLive(pid, (l) => ({
       ...l, out, result, runMs,
-      push: pass ? (connRef.current.github ? { state: 'pushing' } : { state: 'offline' }) : undefined,
+      push: !pass ? undefined : !codec ? { state: 'guest' } : connRef.current.github ? { state: 'pushing' } : { state: 'offline' },
     }));
     updateBusy(null);
-    if (result.kind === 'pass' && connRef.current.github) push(pid, text, `${result.passed} checks passed`);
+    if (result.kind === 'pass' && codec && connRef.current.github) push(pid, text, `${result.passed} checks passed`);
   }
 
   // Only code that passes every test is kept, as a new numbered solution.
@@ -192,7 +193,7 @@ export default function App({ bundle, codec, connection, onToken, onLock }: Prop
   async function push(pid: string, text: string, checks: string) {
     const github = connRef.current.github!;
     try {
-      const r = await github.pushSolution(codec, byId[pid], text, checks, stamp());
+      const r = await github.pushSolution(codec!, byId[pid], text, checks, stamp());
       adopt(r.history);
       if (r.saved && saved.current[pid] === text) settleDraft(pid, text);
       updateLive(pid, (l) => ({ ...l, push: r.saved ? { state: 'saved', n: r.saved } : { state: 'same' } }));
@@ -298,11 +299,16 @@ export default function App({ bundle, codec, connection, onToken, onLock }: Prop
       <nav className="list" id="list" aria-label="Problems">
         <header className="list-head">
           <h2>Problems</h2>
-          <p className="list-count">{solvedCount}/{problems.length} solved</p>
+          <p className="list-count">{bundle.locked ? 'Open demo' : `${solvedCount}/${problems.length} solved`}</p>
         </header>
         <ol className="problems" ref={listRef}>
           {problems.map((p) => <ProblemRow key={p.id} p={p} current={p.id === id} live={live[p.id]?.result} solved={solutions[p.id]?.at(-1)} onPick={() => { setListOpen(false); select(p.id); }} />)}
         </ol>
+        {!!bundle.locked && onUnlock && (
+          <p className="locked">
+            {bundle.locked} more problems are locked. <button className="link-btn" onClick={onUnlock}>Unlock</button>
+          </p>
+        )}
         <Sash name="--list" axis="x" className="sash-list" label="Resize the problem list"
           measure={(e, app) => e.clientX - box(app, '.list').left} limits={() => [220, 640]} />
       </nav>
@@ -319,6 +325,7 @@ export default function App({ bundle, codec, connection, onToken, onLock }: Prop
               {compiler.state === 'loading' && `Loading compiler${compiler.pct ? ` ${compiler.pct}%` : ''}`}
               {compiler.state === 'error' && <>Compiler failed to load. <button className="btn btn-small" onClick={startCompiler}>Retry</button></>}
             </span>
+            {onUnlock && <button className="btn" onClick={onUnlock} title="Open every problem with the passphrase">Unlock all</button>}
             <button className="btn" disabled={busyHere} onClick={() => resetTo('blank')} title="Back to the blank template (you can undo)">Reset</button>
             <button
               className={`btn btn-primary${busyHere && busy.phase === 'run' ? ' stop' : ''}`}
@@ -354,7 +361,7 @@ export default function App({ bundle, codec, connection, onToken, onLock }: Prop
           {currentLive ? <Output live={currentLive} filename={problem.filename} /> : <p className="out-empty">Nothing has run yet. The test output streams in here while the program runs.</p>}
         </div>
         <div className="tab-body" id="solutions-view" role="tabpanel" hidden={shownTab !== 'solutions'}>
-          <Solutions list={list} code={code} onRestore={resetTo}>
+          <Solutions list={list} code={code} onRestore={resetTo} guest={!codec}>
             <Connect link={conn.link} onToken={connect} onLock={onLock} />
           </Solutions>
         </div>
